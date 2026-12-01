@@ -1,0 +1,45 @@
+# Contributor: Daniel Isaksen <d@duniel.no>
+# Contributor: Victor Schroeder <me@vschroeder.net>
+# Contributor: Marlus Saraiva <marlus.saraiva@gmail.com>
+# Maintainer: Michal Jirků <box@wejn.org>
+pkgname=elixir
+pkgver=1.19.7
+pkgrel=0
+pkgdesc="Elixir is a dynamic, functional language designed for building scalable and maintainable applications"
+url="https://elixir-lang.org/"
+arch="noarch"
+license="Apache-2.0"
+depends="erlang erlang-dev"
+makedepends="erlang-dialyzer"
+checkdepends="erlang-doc git"
+subpackages="$pkgname-doc"
+source="$pkgname-$pkgver.tar.gz::https://github.com/elixir-lang/elixir/archive/v$pkgver.tar.gz"
+
+# secfixes:
+#   1.19.6-r0:
+#     - CVE-2026-75758
+
+build() {
+	LANG="C.UTF-8" make
+}
+
+check() {
+	set +e
+	ELIXIR_ASSERT_TIMEOUT=10000 LANG="C.UTF-8" make test
+	ret=$?
+	set -e
+
+	# test starts epmd, which then hangs presubmit pipeline.
+	# so we kill it here.
+	killall -q epmd
+
+	return $ret
+}
+
+package() {
+	make DESTDIR="$pkgdir" PREFIX=/usr install
+}
+
+sha512sums="
+dd78b11d3b509ee7a1ada51f1c492dac52500a8bdfc0ca849045315d361b4e852e0a9afe06733480edf6c6e1fc7fbd99599109f0c335a4b9765702ad1a3df27c  elixir-1.19.7.tar.gz
+"
